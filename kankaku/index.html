@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>感覚チェック</title>
+<meta name="description" content="目分量・注ぐ量・音感。ケーキを等分、グラスにぴったり注ぐ、同じ高さの音を出す。あなたの感覚は何点？">
+<meta property="og:type" content="website">
+<meta property="og:title" content="感覚チェック">
+<meta property="og:description" content="目分量・注ぐ量・音感。ケーキを等分、グラスにぴったり注ぐ、同じ高さの音を出す。あなたの感覚は何点？">
+<meta property="og:url" content="https://haruhary87.github.io/mini-games/kankaku/">
+<meta property="og:image" content="https://haruhary87.github.io/mini-games/kankaku/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 健康診断のような真面目な顔をした、ふざけた検査
+   IDEA: 検査票。3つの検査を受けて、最後に判定スタンプが押される
+   PICTURE: 毎問、大きな実物（ケーキ・グラス・スピーカー）が主役
+   COLOUR and TYPE: 白地に濃い墨色、判定スタンプの朱。Dela Gothic One ＋ Zen Kaku Gothic New
+   LAYOUT: 1カラム。上に検査の進み具合、中央に実物、下に操作 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#11151b);--ink:light-dark(#1b2430,#eef1f6);--mute:light-dark(#5b6675,#a3adbb);--card:light-dark(#f3f5f8,#1a2029);--line:light-dark(#dde2e9,#2b3340);--table:light-dark(#e9eef4,#1f2733);--acc:#ff4f5e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:clamp(14px,3vw,32px) max(4vw,14px) 40px}
+h1,h2,.dg{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-weight:400;letter-spacing:.02em}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:0}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;margin-bottom:12px}
+header p{margin:0;color:var(--mute);font-size:14px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;list-style:none;margin:0 0 12px;padding:0}
+.steps li{border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-size:14px;font-weight:700;color:var(--mute);display:flex;justify-content:space-between;align-items:center;gap:6px}
+.steps li.on{border-color:var(--ink);color:var(--ink)}
+.steps li.done{background:var(--card)}
+.steps i{display:flex;gap:4px}.steps i b{width:8px;height:8px;border-radius:50%;background:var(--line)}.steps i b.f{background:var(--acc)}
+.card{background:var(--card);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.task{display:flex;flex-direction:column;gap:2px;padding:2px 4px}
+.task b{font-size:clamp(19px,4.6vw,24px);line-height:1.25}
+.task span{color:var(--mute);font-size:14px}
+.stage{position:relative;aspect-ratio:1;max-height:min(440px,56vh);margin:0 auto;width:100%;background:var(--table);border-radius:18px;overflow:hidden;touch-action:none}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.fb{background:var(--bg);border-radius:14px;padding:8px 14px;display:flex;align-items:center;gap:14px;border:2px solid var(--acc)}
+.fb[hidden]{display:none}
+.fb .dg{flex:none;font-size:34px;line-height:1;color:var(--acc);white-space:nowrap}
+.fb p{margin:0;font-size:14px;line-height:1.4}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{-webkit-tap-highlight-color:transparent;appearance:none;font:inherit;font-weight:700;border-radius:14px;min-height:48px;padding:0 18px;cursor:pointer;border:2px solid var(--line);background:var(--bg);color:var(--ink);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn:disabled{opacity:.4;cursor:default}
+.go{background:var(--ink);border-color:var(--ink);color:var(--bg);flex:1}
+.pour{flex:1;background:#ffa62b;border-color:#ffa62b;color:#2b1a00;font-size:17px}
+.pour.on{transform:scale(.97);filter:brightness(.92)}
+.slider{width:100%;display:flex;flex-direction:column;gap:4px}
+.slider label{font-size:14px;color:var(--mute)}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);touch-action:none}
+.fine{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.fb{flex-wrap:wrap}.fb p{flex:1 1 180px}.fb .nx{flex:1 1 100%;min-height:52px;font-size:17px}
+.fb{scroll-margin-top:12px}
+.sbar{position:absolute;left:0;right:0;bottom:0;height:8px;background:#0002;pointer-events:none}.sbar i{display:block;height:100%;background:var(--acc);transform-origin:left}
+.sleft{position:absolute;right:10px;top:10px;background:#1b2430;color:#fff;border-radius:99px;padding:2px 12px;font-weight:700;font-variant-numeric:tabular-nums;font-size:15px;pointer-events:none}
+.sleft.hot{background:var(--acc)}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;margin-top:4px}
+.mode{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:84px;padding:10px;line-height:1.3}
+.mode b{font-size:18px}.mode span{font-size:13px;font-weight:500;opacity:.8}
+.mode.sp{background:var(--acc);border-color:var(--acc);color:#fff}
+.badge{display:inline-block;background:var(--bg);border-radius:99px;padding:3px 14px;font-weight:700;font-size:14px}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;flex:1 1 100%!important}
+.note{font-size:13px;color:var(--mute);margin:0;width:100%}
+.screen{padding:18px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.screen h2{font-size:clamp(26px,6vw,38px);line-height:1.1;margin:0}
+.screen p{margin:0;max-width:30em}
+.list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin:6px 0}
+.list div{background:var(--bg);border-radius:14px;padding:10px 6px;font-size:14px}
+.list svg{width:56px;height:56px;display:block;margin:0 auto 4px}
+.total{font-size:clamp(64px,18vw,104px);line-height:1;color:var(--ink)}
+.total small{font-size:.32em}
+.stamp{display:inline-block;border:4px solid var(--acc);color:var(--acc);border-radius:12px;padding:4px 16px;font-size:clamp(22px,5vw,30px);transform:rotate(-4deg)}
+.bars{width:100%;display:flex;flex-direction:column;gap:10px;margin:8px 0;text-align:left}
+.bar{display:grid;grid-template-columns:5em minmax(0,1fr) 4em;gap:10px;align-items:center;font-weight:700}
+.bar .t{height:14px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.acts{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+.acts>*{flex:1 1 160px}
+.share{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;background:#000;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}
+.share svg{width:18px;height:18px;fill:currentColor}
+.share:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){.stamp{animation:st .35s cubic-bezier(.3,1.6,.5,1)}@keyframes st{from{transform:rotate(-4deg) scale(1.8);opacity:0}}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header><h1>感覚チェック</h1><p>目分量・注ぐ量・音感。あなたの感覚は何点？</p></header>
+  <ol class="steps" id="steps"></ol>
+  <section class="card" id="card"></section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+// 自分のサイトに置いたときは、そのページのURLを自動で使う（claude.ai上やファイルを直接開いたときは下のリンク）
+const GAME_URL=(()=>{try{const h=location.hostname;if(/^https?:$/.test(location.protocol)&&h&&!/(^|\.)(claude\.ai|claudeusercontent\.com)$/.test(h)&&h!=='localhost')return location.origin+location.pathname}catch(e){}return 'https://claude.ai/artifact/PApB6UdRvhS5VcDKnYpeL2'})();
+// 指を離した瞬間に反応（iPhoneでclickが落ちる対策）。直後のclickは、入れ替わった別のボタンに届いても無視する
+let lastTouch=0;
+function onTap(el,fn){
+  el.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')return;const r=el.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;if(el.disabled)return;lastTouch=Date.now();fn(e)});
+  el.addEventListener('click',e=>{if(Date.now()-lastTouch<700)return;fn(e)});
+}
+const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const TESTS=[{k:'cake',n:'目分量',e:'🍰'},{k:'pour',n:'注ぐ量',e:'🥛'},{k:'tone',n:'音感',e:'🎵'}];
+const TRIALS=2;
+let S={phase:'title',si:0,scores:[[],[],[]]};
+const LIMIT=20,MODES={normal:{n:'ふつうモード',key:'kankaku-best'},speed:{n:'スピードモード',key:'kankaku-best-speed'}};
+const best={normal:0,speed:0};
+try{for(const m in MODES)best[m]=+localStorage.getItem(MODES[m].key)||0}catch(e){}
+const fmt=t=>t<60?`${t.toFixed(1)}秒`:`${Math.floor(t/60)}分${String(Math.round(t%60)).padStart(2,'0')}秒`;
+const comment=p=>p>=95?'神の感覚':p>=85?'おみごと':p>=70?'なかなか':p>=50?'おしい':'ざんねん';
+const rank=p=>p>=93?'神の感覚':p>=85?'職人級':p>=75?'かなり鋭い':p>=62?'ふつうの人間':p>=48?'おおざっぱ':'感覚どこいった';
+
+const ICON={
+  cake:'<svg viewBox="0 0 60 60"><ellipse cx="30" cy="40" rx="24" ry="9" fill="#e9c79a"/><rect x="6" y="24" width="48" height="16" fill="#fff3e3"/><ellipse cx="30" cy="24" rx="24" ry="9" fill="#fffaf2" stroke="#efd9b8"/><circle cx="22" cy="21" r="4" fill="#e8344a"/><circle cx="36" cy="25" r="4" fill="#e8344a"/></svg>',
+  pour:'<svg viewBox="0 0 60 60"><path d="M14 8h32l-4 44H18z" fill="#fff" stroke="#8aa0b8" stroke-width="2"/><path d="M16.6 30h26.8l-2.3 22H18.9z" fill="#ffa62b"/></svg>',
+  tone:'<svg viewBox="0 0 60 60"><path d="M10 24h10l12-10v32L20 36H10z" fill="#1b2430"/><path d="M38 22q6 8 0 16M44 16q11 14 0 28" stroke="#ff4f5e" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>'
+};
+
+function steps(){
+  const cur=Math.floor(S.si/TRIALS);
+  $('steps').innerHTML=TESTS.map((t,i)=>{
+    const cls=S.phase==='title'?'':S.phase==='result'||i<cur?'done':i===cur?'on':'';
+    const dots=Array.from({length:TRIALS},(_,j)=>`<b class="${S.scores[i][j]!=null?'f':''}"></b>`).join('');
+    return `<li class="${cls}">${i+1} ${t.n}<i>${dots}</i></li>`;
+  }).join('');
+}
+
+/* ---------- 目分量：ケーキを等分（形と数は毎回ランダム） ---------- */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const RADIAL=[{n:'丸いケーキ',shape:'circle',Ns:[3,5,6]},{n:'四角いケーキ',shape:'square',Ns:[3,5]},{n:'六角形のケーキ',shape:'hex',Ns:[4,5]}];
+const LINEAR=[{n:'ロールケーキ',shape:'roll',Ns:[4,5,6,7]},{n:'三角のチーズケーキ',shape:'wedge',Ns:[3,4]}];
+function planCakes(){
+  const a={...pick(RADIAL)},b={...pick(LINEAR)};
+  a.N=pick(a.Ns);a.rot=Math.random()*Math.PI*2;b.N=pick(b.Ns);b.flip=Math.random()<.5;
+  return [a,b];
+}
+function cakeTask(trial){
+  const C=S.plan.cake[trial],round=!!RADIAL.find(r=>r.shape===C.shape),need=round?C.N:C.N-1,L=40,R=360,H=72;
+  const seed=[...Array(12)].map(()=>Math.random());
+  let cuts=[],drag=-1,done=false;
+  // 形：中心からの距離 r(θ)（放射状に切るケーキ）／幅 h(u)（縦に切るケーキ）
+  let verts=null;
+  if(C.shape==='square'){const R0=125*Math.SQRT2;verts=[0,1,2,3].map(i=>[Math.cos(C.rot+i*Math.PI/2+Math.PI/4)*R0,Math.sin(C.rot+i*Math.PI/2+Math.PI/4)*R0])}
+  if(C.shape==='hex'){verts=[0,1,2,3,4,5].map(i=>[Math.cos(C.rot+i*Math.PI/3)*158,Math.sin(C.rot+i*Math.PI/3)*158])}
+  const rOf=a=>{if(!verts)return 150;const dx=Math.cos(a),dy=Math.sin(a);let best=1e9;
+    for(let i=0;i<verts.length;i++){const p=verts[i],q=verts[(i+1)%verts.length],ex=q[0]-p[0],ey=q[1]-p[1],den=dx*ey-dy*ex;if(Math.abs(den)<1e-9)continue;
+      const t=(p[0]*ey-p[1]*ex)/den,s=(p[0]*dy-p[1]*dx)/den;if(t>0&&s>=-1e-9&&s<=1+1e-9)best=Math.min(best,t)}return best};
+  const hOf=u=>C.shape==='wedge'?0.14+0.86*(C.flip?1-u:u):1;
+  // 面積の累積表（割合を出すのと、理想の切れ目を逆算するのに使う）
+  const M=2000,cum=[0];
+  for(let i=1;i<=M;i++){const t=(i-.5)/M;cum.push(cum[i-1]+(round?rOf(-Math.PI+t*Math.PI*2)**2:hOf(t)))}
+  for(let i=0;i<=M;i++)cum[i]/=cum[M];
+  const toT=v=>round?((v+Math.PI)/(Math.PI*2)):(v-L)/(R-L);
+  const fromT=t=>round?(-Math.PI+t*Math.PI*2):L+t*(R-L);
+  const F=v=>{let t=toT(v);t=((t%1)+1)%1;const x=t*M,i=Math.min(M-1,Math.floor(x));return cum[i]+(cum[i+1]-cum[i])*(x-i)};
+  const G=x=>{x=((x%1)+1)%1;let lo=0,hi=M;while(hi-lo>1){const m=(lo+hi)>>1;if(cum[m]<x)lo=m;else hi=m}const f=(x-cum[lo])/((cum[hi]-cum[lo])||1);return fromT((lo+f)/M)};
+  const title=`この${C.n}を${C.N}等分してください`;
+  const sub=round?`中心から切れ目を${need}本。タップで切れ目、ドラッグで微調整。`:`縦に切れ目を${need}本。タップで切れ目、ドラッグで微調整。`;
+  const sorted=()=>cuts.slice().sort((a,b)=>a-b);
+  function shares(){
+    if(round){const a=sorted();return a.map((v,i)=>{const d=F(i<a.length-1?a[i+1]:a[0])-F(v);return ((d%1)+1)%1||1})}
+    const Fl=x=>x>=R?1:x<=L?0:F(x),xs=[L,...sorted(),R];return xs.slice(1).map((v,i)=>Fl(v)-Fl(xs[i]));
+  }
+  const P=(a,r)=>`${(200+Math.cos(a)*r).toFixed(1)},${(200+Math.sin(a)*r).toFixed(1)}`;
+  const berry=(x,y,rot)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(0)})"><path d="M-9 4 Q0 -14 9 4 Q0 12 -9 4Z" fill="#e8344a"/><path d="M-4 -6 l4 -4 l4 4" stroke="#3f9b4b" stroke-width="3" fill="none"/></g>`;
+  function shapePath(k){
+    if(!verts)return `<circle cx="200" cy="200" r="${150*k}"`;
+    return `<polygon points="${verts.map(v=>`${(200+v[0]*k).toFixed(1)},${(200+v[1]*k).toFixed(1)}`).join(' ')}" stroke-linejoin="round"`;
+  }
+  function draw(){
+    let g='';
+    if(round){
+      g+=`<circle cx="200" cy="212" r="186" fill="#0001"/><circle cx="200" cy="200" r="186" fill="#fff" stroke="#d5dde6" stroke-width="3"/>`;
+      g+=`${shapePath(1)} fill="#fff6ea" stroke="#efd6b2" stroke-width="6"/>${shapePath(0.78)} fill="none" stroke="#f3e2c8" stroke-width="10" stroke-dasharray="2 14" stroke-linecap="round"/>`;
+      for(let i=0;i<7;i++){const a=i/7*Math.PI*2+seed[i]*0.7+seed[8]*6,r=rOf(a)*0.84;g+=berry(200+Math.cos(a)*r,200+Math.sin(a)*r,a*57)}
+      g+=`<circle cx="200" cy="200" r="6" fill="#efd6b2"/>`;
+      if(done){const x0=F(Math.min(...cuts));for(let k=0;k<C.N;k++){const a=G(x0+k/C.N);g+=`<line x1="200" y1="200" x2="${200+Math.cos(a)*(rOf(a)+14)}" y2="${200+Math.sin(a)*(rOf(a)+14)}" stroke="#1b2430" stroke-width="2" stroke-dasharray="6 6" opacity=".6"/>`}}
+      cuts.forEach((a,i)=>g+=`<line x1="200" y1="200" x2="${200+Math.cos(a)*(rOf(a)+8)}" y2="${200+Math.sin(a)*(rOf(a)+8)}" stroke="#5a3424" stroke-width="${drag===i?5:3.5}" stroke-linecap="round"/>`);
+      if(done){const a=sorted(),sh=shares();a.forEach((v,i)=>{const m=G(F(v)+sh[i]/2),r=rOf(m)*0.55;g+=`<text x="${200+Math.cos(m)*r}" y="${200+Math.sin(m)*r+7}" text-anchor="middle" font-size="${C.N>5?17:21}" font-weight="700" fill="#1b2430" stroke="#fff6ea" stroke-width="4" paint-order="stroke">${(sh[i]*100).toFixed(1)}%</text>`})}
+    }else{
+      const top=[],bot=[];for(let i=0;i<=60;i++){const u=i/60,x=L+u*(R-L),h=hOf(u)*H;top.push(`${x.toFixed(1)},${(200-h).toFixed(1)}`);bot.unshift(`${x.toFixed(1)},${(200+h).toFixed(1)}`)}
+      const poly=[...top,...bot].join(' ');
+      g+=`<rect x="20" y="${200+H+14}" width="360" height="20" rx="10" fill="#0001"/>`;
+      if(C.shape==='roll'){
+        g+=`<rect x="${L}" y="${200-H}" width="${R-L}" height="${H*2}" rx="18" fill="#f6d39c" stroke="#e2b877" stroke-width="3"/><rect x="${L+3}" y="${200-H+3}" width="${R-L-6}" height="36" rx="16" fill="#f9e0b5"/>`;
+        g+=`<path d="M${L+10} 214 ${Array.from({length:14},(_,i)=>`q11 ${i%2?14:-14} 22 0`).join(' ')}" stroke="#fffaf0" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+        for(let i=0;i<6;i++)g+=`<circle cx="${(L+20+seed[i]*(R-L-40)).toFixed(1)}" cy="${(200-H+12+seed[i+1]*18).toFixed(1)}" r="7" fill="#e8344a"/>`;
+      }else{
+        g+=`<polygon points="${poly}" fill="#ffd96b" stroke="#e8b23a" stroke-width="3" stroke-linejoin="round"/>`;
+        for(let i=0;i<9;i++){const u=0.15+seed[i]*0.8,h=hOf(u)*H;if(h<20)continue;g+=`<ellipse cx="${(L+u*(R-L)).toFixed(1)}" cy="${(200+(seed[(i+3)%12]-.5)*(h*1.3)).toFixed(1)}" rx="${(4+seed[(i+5)%12]*6).toFixed(1)}" ry="${(3+seed[(i+7)%12]*4).toFixed(1)}" fill="#f2c24b"/>`}
+      }
+      const ext=x=>hOf(toT(x))*H+16;
+      if(done)for(let k=1;k<C.N;k++){const x=G(k/C.N);g+=`<line x1="${x}" y1="${200-ext(x)-8}" x2="${x}" y2="${200+ext(x)+8}" stroke="#1b2430" stroke-width="2" stroke-dasharray="6 6" opacity=".6"/>`}
+      cuts.forEach((x,i)=>g+=`<line x1="${x}" y1="${200-ext(x)}" x2="${x}" y2="${200+ext(x)}" stroke="#5a3424" stroke-width="${drag===i?5:3.5}" stroke-linecap="round"/>`);
+      if(done){const xs=[L,...sorted(),R],sh=shares();sh.forEach((s,i)=>{const m=G((i?F(xs[i]):0)+s/2);/*中央*/g+=`<text x="${m}" y="${i%2?200+H+52:200-H-30}" text-anchor="middle" font-size="${C.N>5?15:18}" font-weight="700" fill="#1b2430">${(s*100).toFixed(1)}%</text>`})}
+    }
+    $('sv').innerHTML=g;
+  }
+  function pt(e){const r=$('sv').getBoundingClientRect();return [(e.clientX-r.left)/r.width*400,(e.clientY-r.top)/r.height*400]}
+  function val(p){return round?Math.atan2(p[1]-200,p[0]-200):clamp(p[0],L+3,R-3)}
+  function near(p){
+    let bi=-1,bd=1e9;
+    cuts.forEach((c,i)=>{const d=round?Math.abs(Math.atan2(Math.sin(val(p)-c),Math.cos(val(p)-c)))*130:Math.abs(c-p[0]);if(d<bd){bd=d;bi=i}});
+    return bd<22?bi:-1;
+  }
+  function ctrl(){
+    $('ctrl').innerHTML=`<button class="btn" id="undo">1本戻す</button><button class="btn go" id="ok">切る！</button><p class="note" id="left"></p>`;
+    onTap($('undo'),()=>{if(done)return;cuts.pop();draw();upd()});
+    onTap($('ok'),()=>decide(false));
+    upd();
+  }
+  function decide(up){
+    if(done)return;
+    if(cuts.length<need){if(!up)return;done=true;drag=-1;draw();finish(0,`時間切れ。切れ目があと${need-cuts.length}本足りませんでした`);return}
+    done=true;drag=-1;draw();const sh=shares(),mad=sh.reduce((s,v)=>s+Math.abs(v-1/C.N),0);
+    finish(clamp(100*(1-mad*1.5)),`${up?'時間切れ。':''}点線が理想の切れ目。一番大きいのは${(Math.max(...sh)*100).toFixed(1)}%、小さいのは${(Math.min(...sh)*100).toFixed(1)}%（理想は${(100/C.N).toFixed(1)}%）`);
+  }
+  function upd(){
+    $('undo').disabled=!cuts.length;$('ok').disabled=cuts.length<need;
+    $('left').textContent=cuts.length<need?`あと${need-cuts.length}本`:'切れ目は動かせます。よければ「切る！」';
+  }
+  const sv=$('sv');
+  sv.onpointerdown=e=>{if(done)return;e.preventDefault();const p=pt(e);if(round&&Math.hypot(p[0]-200,p[1]-200)<18)return;let i=near(p);if(i<0&&cuts.length<need){cuts.push(val(p));i=cuts.length-1}if(i<0)return;drag=i;cuts[i]=val(p);sv.setPointerCapture(e.pointerId);draw();upd()};
+  sv.onpointermove=e=>{if(drag<0||done)return;cuts[drag]=val(pt(e));draw()};
+  sv.onpointerup=sv.onpointercancel=()=>{drag=-1;if(!done)draw()};
+  return {title,sub,draw,ctrl,timeup:()=>decide(true)};
+}
+
+/* ---------- 注ぐ量：グラスと量は毎回ランダム ---------- */
+const GLASSES=[
+  {n:'タンブラー',w:t=>0.62+0.38*t,yt:70,yb:330},
+  {n:'カクテルグラス',w:t=>0.03+0.97*t,yt:70,yb:236,stem:1},
+  {n:'ワイングラス',w:t=>0.2+0.8*Math.sin(Math.PI*(0.1+0.75*t)),yt:60,yb:230,stem:1},
+  {n:'三角フラスコ',w:t=>t<0.78?1-0.95*t:0.26,yt:70,yb:330},
+  {n:'くびれた花瓶',w:t=>0.6+0.36*Math.cos(Math.PI*2*t),yt:60,yb:330},
+  {n:'ふつうのコップ',w:()=>0.72,yt:90,yb:330,noHalf:1}
+];
+const TARGETS=[{v:1/2,l:'半分'},{v:1/3,l:'3分の1'},{v:2/3,l:'3分の2'},{v:1/4,l:'4分の1'}];
+function planGlasses(){
+  const pool=GLASSES.slice().sort(()=>Math.random()-.5).slice(0,2);
+  return pool.map(g=>{let t;do{t=pick(TARGETS)}while(g.noHalf&&t.v===1/2);return {...g,target:t}});
+}
+function pourTask(trial){
+  const G=S.plan.glass[trial],W=120,N=240,cum=[0],TG=G.target;
+  for(let i=1;i<=N;i++){const t=(i-.5)/N;cum.push(cum[i-1]+G.w(t)**2)}
+  const tot=cum[N];for(let i=0;i<=N;i++)cum[i]/=tot;
+  const level=v=>{let i=0;while(i<N&&cum[i+1]<v)i++;const f=(v-cum[i])/((cum[i+1]-cum[i])||1);return (i+clamp(f,0,1))/N};
+  let v=0,pouring=false,done=false,last=0,raf=0;
+  const ty=t=>G.yb-(G.yb-G.yt)*t;
+  const side=(t0,t1,s)=>{const pts=[];for(let i=0;i<=40;i++){const t=t0+(t1-t0)*i/40;pts.push(`${(200+s*G.w(t)*W).toFixed(1)},${ty(t).toFixed(1)}`)}return pts};
+  function draw(){
+    const h=level(v);
+    let g=`<ellipse cx="200" cy="352" rx="120" ry="12" fill="#0001"/>`;
+    if(G.stem)g+=`<rect x="194" y="${G.yb}" width="12" height="${342-G.yb}" fill="#dfe8f1" stroke="#8aa0b8" stroke-width="2"/><ellipse cx="200" cy="344" rx="70" ry="9" fill="#eef3f8" stroke="#8aa0b8" stroke-width="2"/>`;
+    else g+=`<rect x="${200-G.w(0)*W}" y="${G.yb}" width="${G.w(0)*W*2}" height="16" rx="4" fill="#dfe8f1" stroke="#8aa0b8" stroke-width="2"/>`;
+    const inner=[...side(0,1,-1),...side(0,1,1).reverse()].join(' ');
+    g+=`<polygon points="${inner}" fill="#ffffff" fill-opacity=".75"/>`;
+    if(v>0){const liq=[...side(0,h,-1),...side(0,h,1).reverse()].join(' ');g+=`<polygon points="${liq}" fill="#ffa62b"/><line x1="${200-G.w(h)*W}" y1="${ty(h)}" x2="${200+G.w(h)*W}" y2="${ty(h)}" stroke="#ffd08a" stroke-width="3"/>`}
+    if(pouring)g+=`<rect x="196" y="0" width="8" height="${ty(h)}" fill="#ffa62b"/>`;
+    g+=`<polyline points="${side(0,1,-1).join(' ')}" fill="none" stroke="#8aa0b8" stroke-width="3.5" stroke-linejoin="round"/><polyline points="${side(0,1,1).join(' ')}" fill="none" stroke="#8aa0b8" stroke-width="3.5" stroke-linejoin="round"/>`;
+    if(done){const th=level(TG.v),hw=G.w(th)*W;g+=`<line x1="${200-hw-24}" y1="${ty(th)}" x2="${200+hw+24}" y2="${ty(th)}" stroke="#1b2430" stroke-width="2.5" stroke-dasharray="7 6"/><text x="200" y="${ty(th)-10}" text-anchor="middle" font-size="18" font-weight="700" fill="#1b2430" stroke="#fff" stroke-width="5" paint-order="stroke">ちょうど${TG.l}はここ</text>`}
+    $('sv').innerHTML=g;
+  }
+  function tick(now){if(!pouring)return;v=Math.min(1,v+(now-last)/1000/3.6);last=now;draw();if(v>=1){stop();return}raf=requestAnimationFrame(tick)}
+  function start(e){if(done||v>=1)return;e&&e.preventDefault();pouring=true;last=performance.now();$('pb').classList.add('on');raf=requestAnimationFrame(tick)}
+  function stop(){if(!pouring)return;pouring=false;cancelAnimationFrame(raf);const b=$('pb');if(b)b.classList.remove('on');draw();if($('ok'))$('ok').disabled=v<=0}
+  function ctrl(){
+    $('ctrl').innerHTML=`<button class="btn pour" id="pb">押している間 注ぐ</button><button class="btn go" id="ok" disabled>これでOK</button><p class="note">注いだら戻せません。グラスを押しても注げます。</p>`;
+    const pb=$('pb');
+    for(const el of [pb,$('sv')]){el.onpointerdown=e=>{el.setPointerCapture&&el.setPointerCapture(e.pointerId);start(e)};el.onpointerup=el.onpointercancel=el.onlostpointercapture=stop}
+    pb.oncontextmenu=e=>e.preventDefault();
+    onTap($('ok'),()=>decide(false));
+  }
+  function decide(up){
+    if(done)return;stop();if(v<=0&&!up)return;done=true;draw();
+    if(v<=0){finish(0,'時間切れ。何も注げませんでした');return}
+    finish(clamp(100-Math.abs(v-TG.v)*300),`${up?'時間切れ。':''}あなたは容量の${(v*100).toFixed(1)}%を注ぎました（目標${(TG.v*100).toFixed(1)}%）`);
+  }
+  keyPour=(down)=>down?start():stop();
+  return {title:`${G.n}に、容量の「ちょうど${TG.l}」を注いでください`,sub:'高さではなく、量で考えてください。',draw,ctrl,timeup:()=>decide(true),cleanup:()=>{pouring=false;cancelAnimationFrame(raf);keyPour=null}};
+}
+let keyPour=null;
+
+/* ---------- 音感：同じ高さの音に合わせる ---------- */
+let ac=null;
+// iPhoneはページを離れると音声が「中断」状態になり、そのままだと戻っても鳴らない。
+// 戻ってきたら古い音声を捨て、次のタップで作り直す（タップの中で作ると確実に鳴る）
+function audio(){try{
+  if(ac&&ac.state!=='running'&&ac.state!=='suspended'){try{ac.close()}catch(e){}ac=null}
+  if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}
+  if(ac.state!=='running')ac.resume().catch(()=>{});
+}catch(e){}return ac}
+let stopLive=null;
+function resetAudio(){if(stopLive)stopLive();if(ac){try{ac.close()}catch(e){}ac=null}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(stopLive)stopLive()}else if(ac&&ac.state!=='running')resetAudio()});
+window.addEventListener('pageshow',e=>{if(e.persisted)resetAudio()});
+function tone(f,dur){const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,a.currentTime);g.gain.linearRampToValueAtTime(.3,a.currentTime+.03);g.gain.setValueAtTime(.3,a.currentTime+dur-.08);g.gain.linearRampToValueAtTime(0,a.currentTime+dur);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+dur+.02)}
+function toneTask(trial){
+  // スマホのスピーカーで聞こえる高さ（約330〜810Hz）に限定。スライダーの幅は1.5オクターブ
+  const SPAN=1.5,ref=330*2**(Math.random()*1.3),lo=ref*2**(-(0.3+Math.random()*0.9)),hi=lo*2**SPAN;
+  let pos=Math.random()<.5?Math.random()*.3:.7+Math.random()*.3,done=false,live=null,wave=0,raf=0,playing='';
+  const fOf=p=>lo*(hi/lo)**p;
+  function draw(){
+    const f=fOf(pos);let g=`<g transform="translate(200 150)"><circle r="96" fill="#fff"/><circle r="70" fill="#1b2430"/><circle r="30" fill="#3a4555"/><circle r="12" fill="#1b2430"/>`;
+    const k=playing?1:0;for(let i=1;i<=3;i++)g+=`<circle r="${100+i*18+(wave%18)}" fill="none" stroke="#ff4f5e" stroke-width="3" opacity="${k*(0.6-i*0.15)}"/>`;
+    g+=`</g>`;
+    const wv=(fr,y,col)=>{let d='';for(let x=0;x<=360;x+=3){const yy=y+Math.sin(x/360*Math.PI*2*fr/110)*14;d+=(x?'L':'M')+(20+x)+' '+yy.toFixed(1)}return `<path d="${d}" stroke="${col}" stroke-width="3" fill="none"/>`};
+    g+=`<text x="20" y="300" font-size="15" fill="#5b6675">あなたの音</text>`+wv(f,330,'#ff4f5e');
+    if(done)g+=`<text x="20" y="362" font-size="15" fill="#5b6675">見本の音</text>`+wv(ref,385,'#1b2430');
+    $('sv').innerHTML=g;
+  }
+  function anim(){wave+=1.2;draw();if(playing)raf=requestAnimationFrame(anim)}
+  function flash(name,ms){playing=name;cancelAnimationFrame(raf);raf=requestAnimationFrame(anim);clearTimeout(flash.t);flash.t=setTimeout(()=>{playing=live?'me':'';draw()},ms)}
+  function liveStart(){const a=audio();if(!a||live)return;const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=fOf(pos);g.gain.value=0;g.gain.linearRampToValueAtTime(.25,a.currentTime+.04);o.connect(g).connect(a.destination);o.start();live={o,g};playing='me';cancelAnimationFrame(raf);raf=requestAnimationFrame(anim)}
+  function liveStop(){if(!live)return;const a=ac,{o,g}=live;g.gain.cancelScheduledValues(a.currentTime);g.gain.setValueAtTime(g.gain.value,a.currentTime);g.gain.linearRampToValueAtTime(0,a.currentTime+.05);o.stop(a.currentTime+.07);live=null;playing='';draw()}
+  stopLive=liveStop;
+  function decide(up){
+    if(done)return;liveStop();done=true;draw();const cents=1200*Math.log2(fOf(pos)/ref),a2=Math.abs(cents);
+    finish(clamp(100-a2/3),`${up?'時間切れ。':''}見本より${a2<1?'ほぼぴったり':`${Math.round(a2)}セント${cents>0?'高い':'低い'}`}（半音＝100セント）`);tone(ref,.8);
+  }
+  function ctrl(){
+    $('ctrl').innerHTML=`<button class="btn" id="ref">見本の音 ▶</button><button class="btn" id="me">自分の音 ▶</button>
+    <div class="slider"><label for="sl">あなたの音（動かすと鳴ります）</label><input type="range" id="sl" min="0" max="1000" value="${Math.round(pos*1000)}"></div>
+    <div class="fine"><button class="btn" id="dn">▼ 少し下げる</button><button class="btn" id="up">少し上げる ▲</button></div>
+    <button class="btn go" id="ok">この高さで決定</button><p class="note">「少し上げる／下げる」は1回で半音の1割ずつ動きます。iPhoneはマナーモードを解除しないと音が出ません。</p>`;
+    const nudge=d=>{if(done)return;pos=clamp(pos+d*10/(SPAN*1200),0,1);$('sl').value=Math.round(pos*1000);draw();tone(fOf(pos),.55);flash('me',550)};
+    onTap($('dn'),()=>nudge(-1));onTap($('up'),()=>nudge(1));
+    onTap($('ref'),()=>{tone(ref,1.1);flash('ref',1100)});
+    onTap($('me'),()=>{tone(fOf(pos),1.1);flash('me',1100)});
+    const sl=$('sl');
+    sl.addEventListener('pointerdown',liveStart);sl.addEventListener('touchstart',liveStart,{passive:true});
+    sl.addEventListener('input',()=>{pos=sl.value/1000;if(live)live.o.frequency.setTargetAtTime(fOf(pos),ac.currentTime,.015);draw()});
+    for(const ev of ['pointerup','pointercancel','touchend','change','blur'])sl.addEventListener(ev,liveStop);
+    onTap($('ok'),()=>decide(false));
+  }
+  return {title:'見本と同じ高さの音に合わせてください',sub:'見本は何度でも聞けます。',draw,ctrl,timeup:()=>decide(true),cleanup:()=>{liveStop();stopLive=null;cancelAnimationFrame(raf)}};
+}
+
+/* ---------- 進行 ---------- */
+let T=null;
+const MAKERS={cake:cakeTask,pour:pourTask,tone:toneTask};
+// 1問ごとの時間。フレームの間隔を足していくので、ページを離れている間は進まない
+let tRaf=0,tLast=0,tRun=false;
+function timerStart(){S.el=0;tRun=true;tLast=performance.now();cancelAnimationFrame(tRaf);tRaf=requestAnimationFrame(timerTick)}
+function timerTick(now){
+  if(!tRun)return;S.el+=Math.min(.25,(now-tLast)/1000);tLast=now;
+  if(S.mode==='speed'){
+    const left=Math.max(0,LIMIT-S.el),b=$('sbi'),l=$('sleft');
+    if(b)b.style.transform=`scaleX(${left/LIMIT})`;
+    if(l){l.textContent=`残り ${Math.ceil(left)}秒`;l.classList.toggle('hot',left<=5)}
+    if(left<=0){timerStop();T.timeup&&T.timeup();return}
+  }
+  tRaf=requestAnimationFrame(timerTick);
+}
+function timerStop(){if(!tRun)return;tRun=false;cancelAnimationFrame(tRaf);S.time+=S.el}
+function showTask(){
+  S.phase='task';const ti=Math.floor(S.si/TRIALS),tr=S.si%TRIALS,sp=S.mode==='speed';
+  $('card').innerHTML=`<div class="task"><b id="tt"></b><span id="ts"></span></div><div class="fb" id="fb" hidden></div><div class="stage"><svg id="sv" viewBox="0 0 400 400" aria-label="検査の画面"></svg>${sp?`<div class="sbar"><i id="sbi"></i></div><span class="sleft" id="sleft">残り ${LIMIT}秒</span>`:''}</div><div class="ctrl" id="ctrl"></div>`;
+  T=MAKERS[TESTS[ti].k](tr);
+  $('tt').textContent=`検査${ti+1}-${tr+1}　${T.title}`;$('ts').textContent=T.sub;
+  T.draw();T.ctrl();steps();timerStart();
+}
+function finish(p,msg){
+  timerStop();
+  const ti=Math.floor(S.si/TRIALS),tr=S.si%TRIALS;S.scores[ti][tr]=p;
+  const last=S.si===TESTS.length*TRIALS-1;
+  $('fb').innerHTML=`<span class="dg">${p.toFixed(1)}</span><p><b>${comment(p)}</b><br>${msg}</p><button class="btn go nx" id="nx">${last?'判定を見る':'次の検査へ'} →</button>`;$('fb').hidden=false;
+  $('ctrl').innerHTML='';
+  const fr=$('fb').getBoundingClientRect();if(fr.top<0||fr.bottom>innerHeight)$('fb').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  onTap($('nx'),()=>{T.cleanup&&T.cleanup();S.si++;if(last)result();else showTask()});
+  steps();
+}
+const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
+function shareHref(cat,total){
+  const text=`感覚チェック${S.mode==='speed'?'【スピードモード】':''}の結果：${total.toFixed(1)}点「${rank(total)}」（${fmt(S.time)}）\n${TESTS.map((t,i)=>`${t.e}${t.n} ${cat[i].toFixed(1)}`).join('\n')}\n\n#感覚チェック`;
+  return 'https://x.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(GAME_URL);
+}
+function result(){
+  S.phase='result';
+  const cat=S.scores.map(avg),total=avg(cat);
+  const m=S.mode,nb=total>best[m];if(nb){best[m]=total;try{localStorage.setItem(MODES[m].key,total.toFixed(1))}catch(e){}}
+  $('card').innerHTML=`<div class="screen"><span class="badge">${MODES[m].n}・合計 ${fmt(S.time)}</span><p>総合判定</p><div class="total dg">${total.toFixed(1)}<small>点</small></div><span class="stamp dg">${rank(total)}</span>
+  <div class="bars">${TESTS.map((t,i)=>`<div class="bar"><span>${t.n}</span><div class="t"><i style="width:${cat[i]}%"></i></div><b>${cat[i].toFixed(1)}</b></div>`).join('')}</div>
+  <p style="color:var(--mute);font-size:14px">${nb?`${MODES[m].n}の自己ベスト更新！`:`${MODES[m].n}の自己ベスト ${best[m].toFixed(1)}点`}</p>
+  <div class="acts"><a class="share" href="${shareHref(cat,total)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>結果をポスト</a><button class="btn go" id="again">もう一度受ける</button><button class="btn link" id="chg">モードを変える</button></div></div>`;
+  onTap($('again'),()=>start(m));onTap($('chg'),()=>{title();scrollTo({top:0})});steps();
+  scrollTo({top:0,behavior:'smooth'});
+}
+function start(mode){S={mode,time:0,phase:'task',si:0,scores:[[],[],[]],plan:{cake:planCakes(),glass:planGlasses()}};audio();showTask()}
+function title(){
+  S.phase='title';
+  $('card').innerHTML=`<div class="screen"><h2>あなたの感覚、<br>数字で測ります</h2>
+  <div class="list">${TESTS.map(t=>`<div>${ICON[t.k]}<b>${t.n}</b><br><span style="color:var(--mute)">${{cake:'ケーキを等分',pour:'ぴったり注ぐ',tone:'同じ音を出す'}[t.k]}</span></div>`).join('')}</div>
+  <p>各2問、全部で6問。1〜2分で終わります。音が出るので、マナーモードを解除してください。</p>
+  <div class="modes">
+    <button class="btn mode" id="mN"><b>ふつうモード</b><span>じっくり測る</span>${best.normal?`<span>ベスト ${best.normal.toFixed(1)}点</span>`:''}</button>
+    <button class="btn mode sp" id="mS"><b>スピードモード</b><span>1問${LIMIT}秒以内</span>${best.speed?`<span>ベスト ${best.speed.toFixed(1)}点</span>`:''}</button>
+  </div></div>`;
+  onTap($('mN'),()=>start('normal'));onTap($('mS'),()=>start('speed'));steps();
+}
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&keyPour&&!e.repeat){e.preventDefault();keyPour(true)}});
+document.addEventListener('keyup',e=>{if(e.code==='Space'&&keyPour){e.preventDefault();keyPour(false)}});
+title();
+}
+</script>
+</body>
+</html>
